@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Accueil - IoT Monitoring{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <h1 class="display-3 fw-bold mb-4 text-primary">🌐 IoT Monitoring - Surveillance Intelligente</h1>
+    
+    <p class="lead mb-4">Bienvenue sur votre plateforme de <strong>surveillance en temps réel</strong> de l’environnement intérieur.</p>
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <p class="fs-5">
+                Ce système vous permet de :
+            </p>
+            <ul class="list-group list-group-flush fs-5 text-start">
+                <li class="list-group-item">🔍 Surveiller la température et l’humidité de vos espaces 24/7</li>
+                <li class="list-group-item">📈 Visualiser les données en temps réel sur un tableau de bord interactif</li>
+                <li class="list-group-item">⚠️ Recevoir des alertes en cas de dépassement de seuils</li>
+                <li class="list-group-item">📊 Consulter l’historique complet des mesures</li>
+                <li class="list-group-item">⚙️ Automatiser des actions (ventilation, humidification...)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-lg btn-primary me-3">Se connecter</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-lg btn-outline-secondary">Créer un compte</a>
+    </div>
+
+   
+</div>
+{% endblock %}

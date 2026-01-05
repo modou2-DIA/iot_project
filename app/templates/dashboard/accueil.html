@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitoring IoT</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <h2 class="text-center mb-4">📡 Dashboard Environnemental</h2>
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <canvas id="iotChart" width="400" height="400"></canvas>
+      </div>
+    </div>
+  </div>
+run
+  <script>
+    async function fetchData() {
+      const res = await fetch('/api/data');
+      return await res.json();
+    }
+
+    async function renderChart() {
+      const data = await fetchData();
+      const ctx = document.getElementById('iotChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'Valeurs',
+            data: data.values,
+            backgroundColor: ['rgba(255, 99, 132, 0.5)', 'rgba(54, 162, 235, 0.5)'],
+            borderColor: ['rgba(255,99,132,1)', 'rgba(54,162,235,1)'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    renderChart();
+    setInterval(renderChart, 5000);  // rafraîchir toutes les 5 sec
+  </script>
+</body>
+</html>

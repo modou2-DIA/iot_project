@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Historique des mesures{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="text-center mb-4 text-primary fw-bold">🕑 Historique des mesures environnementales</h2>
+
+    <!-- Filtre de dates + Bouton Export -->
+    <div class="row mb-4 justify-content-center">
+        <div class="col-md-4">
+            <label for="startDate" class="form-label">📅 Date de début</label>
+            <input type="date" id="startDate" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label for="endDate" class="form-label">📅 Date de fin</label>
+            <input type="date" id="endDate" class="form-control">
+        </div>
+    </div>
+
+    <div class="row mb-4 justify-content-center">
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-success" id="filterButton">Filtrer les données</button>
+        </div>
+        <div class="col-md-3 d-grid">
+            <a href="/export_csv" class="btn btn-outline-primary">📥 Exporter en CSV</a>
+        </div>
+    </div>
+
+    <!-- Tableau des mesures -->
+    <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle shadow-sm">
+            <thead class="table-primary">
+                <tr class="text-center">
+                    <th scope="col">📅 Date</th>
+                    <th scope="col">🌡️ Température (°C)</th>
+                    <th scope="col">💧 Humidité (%)</th>
+                </tr>
+            </thead>
+            <tbody id="historyTableBody">
+                {% if records %}
+                    {% for record in records %}
+                    <tr class="text-center">
+                        <td>{{ record.timestamp.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            <span class="badge bg-danger fs-6">{{ record.temperature }} °C</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info text-dark fs-6">{{ record.humidity }} %</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <!-- Données par défaut pour test -->
+                    <tr class="text-center">
+                        <td>01/06/2025 09:00</td>
+                        <td><span class="badge bg-danger fs-6">25.4 °C</span></td>
+                        <td><span class="badge bg-info text-dark fs-6">45 %</span></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>01/06/2025 10:00</td>
+                        <td><span class="badge bg-danger fs-6">26.1 °C</span></td>
+                        <td><span class="badge bg-info text-dark fs-6">43 %</span></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>01/06/2025 11:00</td>
+                        <td><span class="badge bg-danger fs-6">25.8 °C</span></td>
+                        <td><span class="badge bg-info text-dark fs-6">44 %</span></td>
+                    </tr>
+                    <tr class="text-center">
+                        <td>01/06/2025 12:00</td>
+                        <td><span class="badge bg-danger fs-6">27.0 °C</span></td>
+                        <td><span class="badge bg-info text-dark fs-6">42 %</span></td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Exemple de script pour le bouton "Filtrer" (à améliorer selon ton API)
+    document.getElementById('filterButton').addEventListener('click', async () => {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+
+        if (!startDate || !endDate) {
+            alert('Veuillez sélectionner une plage de dates.');
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/history?start=${startDate}&end=${endDate}`);
+            const data = await res.json();
+
+            const tableBody = document.getElementById('historyTableBody');
+            tableBody.innerHTML = '';  // Clear table
+
+            data.records.forEach(record => {
+                const row = document.createElement('tr');
+                row.classList.add('text-center');
+                row.innerHTML = `
+                    <td>${record.timestamp}</td>
+                    <td><span class="badge bg-danger fs-6">${record.temperature} °C</span></td>
+                    <td><span class="badge bg-info text-dark fs-6">${record.humidity} %</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+        } catch (err) {
+            console.error(err);
+            alert('Erreur lors du chargement des données.');
+        }
+    });
+</script>
+{% endblock %}

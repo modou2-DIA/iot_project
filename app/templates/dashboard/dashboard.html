@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Environnemental{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="text-center mb-5 text-primary fw-bold">🌿 Dashboard de Surveillance Environnementale</h2>
+
+    <!-- Section des indicateurs rapides -->
+    <div class="row mb-5 text-center">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary">🌡️ Température actuelle</h5>
+                    <p class="display-5 text-danger fw-bold">25.6 °C</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary">💧 Humidité actuelle</h5>
+                    <p class="display-5 text-info fw-bold">45 %</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary">🔔 État du système</h5>
+                    <p class="display-6 text-success fw-bold">✅ Normal</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section graphique -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white fw-bold">
+                    📊 Historique Température & Humidité
+                </div>
+                <div class="card-body">
+                    <canvas id="iotChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    async function fetchData() {
+        // TEMPORARY MOCK DATA - à remplacer avec votre API réelle
+        return {
+            labels: ['10h', '11h', '12h', '13h', '14h', '15h'],
+            temperature: [24.5, 25.0, 25.3, 25.6, 26.0, 25.8],
+            humidity: [40, 42, 44, 45, 43, 41]
+        };
+    }
+
+    async function renderChart() {
+        const data = await fetchData();
+        const ctx = document.getElementById('iotChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [
+                    {
+                        label: 'Température (°C)',
+                        data: data.temperature,
+                        borderColor: 'rgba(255,99,132,1)',
+                        backgroundColor: 'rgba(255,99,132,0.2)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Humidité (%)',
+                        data: data.humidity,
+                        borderColor: 'rgba(54,162,235,1)',
+                        backgroundColor: 'rgba(54,162,235,0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    renderChart();
+    setInterval(renderChart, 5000);  // rafraîchir toutes les 5 sec
+</script>
+{% endblock %}
